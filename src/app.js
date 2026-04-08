@@ -45,6 +45,7 @@ app.use(session({
     },
     resave: false,
     saveUninitialized: false,
+    // LA CONFIG PARA FILE STORAGE O MONGO ES PRÁCTICAMENTE LA MISMA
     // store: new FileStorage({
     //     path: __dirname + "/sessions",
     //     ttl: 120,
@@ -64,4 +65,6 @@ app.use("/api/products", productsRouter);
 app.use("/api/users", usersRouter);
 app.use("/api/sessions", sessionsRouter);
 
+// EL ROUTER DE VISTAS VA AL FINAL PARA NO AFECTAR AL FLUJO DE LOGIN
+// QUE REQUIERE VERIFICAR LA NO-SESIÓN
 app.use("/", viewsRouter);
