@@ -1,16 +1,27 @@
-import { Router, json } from "express";
+import { Router, json, urlencoded } from "express";
 import { userModel } from "../model/usersModel.js";
 
 const router = Router();
 
-router.use(json());
+router.get("/logout", (req, res) => {
+    try {
+        req.session.destroy();
+        res.status(200).redirect("/login");
+    } catch (error) {
+        res.status(500).json({ error: error.message });
+    }
+});
+
+
+router.use(json(), urlencoded({ extended: true }));
 
 router.post("/register", async (req, res) => {
 
     try {
         const newUser = await userModel.create(req.body);
-        res.status(201).json({ message: "Usuario creado con éxito", newUser });
+        if (newUser) res.status(201).redirect("/login");
     } catch (error) {
+        console.log(error.message);
         res.status(500).json({ error: "no se pudo crear el usuario" });
     }
 });
@@ -24,13 +35,8 @@ router.post("/login", async (req, res) => {
         }
         else {
             if (user.password == password) {
-                res.status(200)
-                    .cookie("user", user, {
-                        maxAge: 20000,
-                        httpOnly: true,
-                        signed: true
-                    })
-                    .json({ message: "Inicio de sesión exitoso" });
+                req.session.user = user;
+                res.status(200).redirect("/profile");
             } else {
                 res.status(401).json({ message: "credenciales inválidas" });
             }
@@ -39,5 +45,6 @@ router.post("/login", async (req, res) => {
 
     }
 });
+
 
 export default router;

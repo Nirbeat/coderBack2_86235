@@ -24,7 +24,6 @@ router.delete("/:pid", async (req, res) => {
     }
 });
 
-// ENDPOINT DE CONTROL DE STOCK
 router.get("/stock", async (req, res) => {
     try {
         const stock = await productModel.aggregate(

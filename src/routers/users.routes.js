@@ -4,7 +4,7 @@ import { userModel } from "../model/usersModel.js";
 const router = Router();
 
 router.use(json());
-// aca irian todos los endpoints
+
 router.post("/", async (req, res) => {
 
     try {
