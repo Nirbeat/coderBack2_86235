@@ -11,7 +11,7 @@ router.post("/", async (req, res) => {
         const newUser = await userModel.create(req.body);
         res.status(201).json({ message: "Usuario creado con éxito", newUser });
     } catch (error) {
-        res.status(500).json({ error: "no se pudo crear el usuario" });
+        res.status(500).json({ error: error.message });
     }
 });
 

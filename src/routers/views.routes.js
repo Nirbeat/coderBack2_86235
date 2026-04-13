@@ -18,6 +18,7 @@ router.get("/login", (req, res) => {
     });
 });
 
+// ESTE MIDDLEWARE DEBERÍA EXTRAERSE A UNA CARPETA DE MIDDLEWARES
 router.use((req, res, next) => {
     if (!req.session.user) {
         res.status(200).redirect("/login");

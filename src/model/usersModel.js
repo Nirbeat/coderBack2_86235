@@ -8,8 +8,7 @@ const userSchema = new Schema({
     email: {
         type: String,
         unique: true,
-        required: true
-        // BUSCAR COMO VALIDAR EL FORMATO DEL MAIL
+        required: true // BUSCAR COMO VALIDAR EL FORMATO DEL MAIL
     },
     password: {
         type: String,
