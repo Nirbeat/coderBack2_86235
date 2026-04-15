@@ -1,5 +1,6 @@
 import { Router, json, urlencoded } from "express";
 import { userModel } from "../model/usersModel.js";
+import { validatePassword } from "../utils.js";
 
 const router = Router();
 
@@ -11,7 +12,6 @@ router.get("/logout", (req, res) => {
         res.status(500).json({ error: error.message });
     }
 });
-
 
 router.use(json(), urlencoded({ extended: true }));
 
@@ -34,8 +34,14 @@ router.post("/login", async (req, res) => {
             res.status(401).json({ message: "El usuario no existe" });
         }
         else {
-            if (user.password == password) {
-                req.session.user = user;
+            if (validatePassword(password, user.password)) {
+                // LIMPIAR DATOS SENSIBLES
+                const userData = {
+                    name: user.name,
+                    email: user.email,
+                    role: user.role
+                }
+                req.session.user = userData;
                 res.status(200).redirect("/profile");
             } else {
                 res.status(401).json({ message: "credenciales inválidas" });

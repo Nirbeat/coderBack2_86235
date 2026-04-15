@@ -24,6 +24,7 @@ router.delete("/:pid", async (req, res) => {
     }
 });
 
+// ESTA RUTA DEBE SER SOLO PARA ADMINS
 router.get("/stock", async (req, res) => {
     try {
         const stock = await productModel.aggregate(
