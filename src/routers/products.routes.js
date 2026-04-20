@@ -1,6 +1,7 @@
 import { json, Router, urlencoded } from "express";
 import { productModel } from "../model/productModel.js";
 import { uploader } from "../utils.js";
+import { ensureAdmin } from "../middlewares/auth.middlewares.js";
 
 const router = Router();
 
@@ -25,44 +26,46 @@ router.delete("/:pid", async (req, res) => {
 });
 
 // ESTA RUTA DEBE SER SOLO PARA ADMINS
-router.get("/stock", async (req, res) => {
-    try {
-        const stock = await productModel.aggregate(
-            [
-                {
-                    $match: {
-                        stock: { $lt: 10 }
-                    }
-                },
-                {
-                    $project: {
-                        title: "$title",
-                        stock: "$stock",
-                        category: "$category"
-                    }
-                },
-                {
-                    $group: {
-                        _id: "$category",
-                        products: {
-                            $push: {
-                                title: "$title",
-                                stock: "$stock"
+router.get("/stock",
+    ensureAdmin,
+    async (req, res) => {
+        try {
+            const stock = await productModel.aggregate(
+                [
+                    {
+                        $match: {
+                            stock: { $lt: 10 }
+                        }
+                    },
+                    {
+                        $project: {
+                            title: "$title",
+                            stock: "$stock",
+                            category: "$category"
+                        }
+                    },
+                    {
+                        $group: {
+                            _id: "$category",
+                            products: {
+                                $push: {
+                                    title: "$title",
+                                    stock: "$stock"
+                                }
                             }
                         }
+                    },
+                    {
+                        $merge: {
+                            into: "stock_reports"
+                        }
                     }
-                },
-                {
-                    $merge: {
-                        into: "stock_reports"
-                    }
-                }
-            ]);
-        res.status(200).json({ message: "reporte de stock generado", stock });
-    } catch (error) {
-        res.status(500).json({ message: "error al generar el reporte de stock", error });
-    }
-})
+                ]);
+            res.status(200).json({ message: "reporte de stock generado", stock });
+        } catch (error) {
+            res.status(500).json({ message: "error al generar el reporte de stock", error });
+        }
+    })
 
 router.get("/:pid", async (req, res) => {
     try {

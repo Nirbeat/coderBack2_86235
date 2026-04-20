@@ -11,6 +11,8 @@ import viewsRouter from "./routers/views.routes.js";
 import sessionsRouter from "./routers/sessions.routes.js";
 import { Server } from "socket.io";
 import mongoose from "mongoose";
+import { initializePassport } from "./config/passport.js";
+import passport from "passport";
 
 const app = express();
 
@@ -24,7 +26,12 @@ const socketServer = new Server(httpServer);
 socketServer.on("connection", (socket) => { });
 
 app.set("socketServer", socketServer);
-app.engine("handlebars", handlebars.engine());
+app.engine("handlebars", handlebars.engine({
+    helpers: {
+        isAdmin: (role) => role == "admin"
+    },
+    partialsDir: __dirname + "/views/partials"
+}));
 app.set("view engine", "handlebars");
 app.set("views", __dirname + "/views");
 
@@ -49,6 +56,10 @@ app.use(session({
     })
 }));
 
+// PASSPORT
+initializePassport();
+app.use(passport.session());
+app.use(passport.initialize());
 
 app.use("/api/carts", cartsRouter);
 app.use("/api/products", productsRouter);

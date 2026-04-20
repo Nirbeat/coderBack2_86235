@@ -12,6 +12,7 @@ router.get("/register", (req, res) => {
 });
 
 router.get("/login", (req, res) => {
+    // REVISAR LA COMPROBACION DEL USUARIO EN EL FLUJO
     res.render("login", {
         styles: {
             main: "/css/main.css"
@@ -19,7 +20,6 @@ router.get("/login", (req, res) => {
     });
 });
 
-// ESTE MIDDLEWARE DEBERÍA EXTRAERSE A UNA CARPETA DE MIDDLEWARES
 router.use(ensureSession);
 
 router.get("/products", async (req, res) => {
@@ -36,7 +36,8 @@ router.get("/products", async (req, res) => {
             styles: {
                 main: "/css/main.css",
                 products: "/css/products.css"
-            }
+            },
+            userData: req.user
         })
     } catch (error) {
         res.status(500).send("Error al obtener los productos");
@@ -51,7 +52,9 @@ router.get("/create-product",
             res.status(200).render("product-form", {
                 styles: {
                     main: "/css/main.css"
-                }
+                },
+                userData: req.user
+
             });
 
         } catch (error) {
@@ -61,12 +64,29 @@ router.get("/create-product",
 
 
 router.get("/profile", (req, res) => {
-    const { user } = req.session;
+
     res.render("profile", {
         styles: {
             main: "/css/main.css"
         },
-        user
+        userData: req.user
     });
 });
+
+router.get("/register-failed", async (req, res) => {
+    res.render("session-failed", {
+        styles: {
+            main: "/css/main.css"
+        }
+    });
+});
+
+router.get("/login-failed", async (req, res) => {
+    res.render("session-failed", {
+        styles: {
+            main: "/css/main.css"
+        }
+    });
+});
+
 export default router;
