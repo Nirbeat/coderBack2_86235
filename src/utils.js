@@ -2,6 +2,7 @@ import { fileURLToPath } from "url";
 import { dirname } from "path";
 import multer from "multer";
 import bcrypt from "bcrypt";
+import jwt from "jsonwebtoken";
 
 const filename = fileURLToPath(import.meta.url);
 export const __dirname = dirname(filename);
@@ -17,11 +18,22 @@ const storage = multer.diskStorage({
 
 export const uploader = multer({ storage });
 
-// CREAR FUNCION DE HASHEO
 export function hashPassword(password) {
     return bcrypt.hashSync(password, bcrypt.genSaltSync(10));
 }
-// CREAR FUNCION DE COMPARACION DE HASH
+
 export function validatePassword(password, hashedPassword) {
     return bcrypt.compareSync(password, hashedPassword);
+}
+
+export function generateToken(user) {
+    return jwt.sign(user, "soyelsecretodeltoken", { expiresIn: 60 });
+}
+
+export function verifyToken(token) {
+    return jwt.verify(token, "soyelsecretodeltoken");
+}
+
+export function cookieExtractor(req) {
+    return req.cookies.jwt;
 }

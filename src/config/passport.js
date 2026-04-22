@@ -1,7 +1,9 @@
 import passport from "passport";
-import { validatePassword } from "../utils.js";
+import { validatePassword, cookieExtractor } from "../utils.js";
 import { userModel } from "../model/usersModel.js";
 import { Strategy as LocalStrategy } from "passport-local";
+import { Strategy as GithubStrategy } from "passport-github2";
+import { Strategy as JWTSTrategy, ExtractJwt } from "passport-jwt";
 
 export function initializePassport() {
 
@@ -53,9 +55,45 @@ export function initializePassport() {
             } catch (error) {
                 return done(error, false);
             }
-        }))
+        }));
 
-    // solo cuando se utiliza sesiones
+    passport.use("github", new GithubStrategy(
+        {
+            clientID: "Ov23liXn2YtWjulP0FyC",
+            clientSecret: "e8aea96abe5b0eb869f8353f4535d3b27036e1e2",
+            callbackURL: "http://localhost:3000/api/sessions/github-login"
+        },
+        async (accesToken, refreshToken, profile, done) => {
+            const { _json: userData } = profile;
+            if (userData.email == null) {
+                userData.email = userData.id + "@github.com";
+                const user = await userModel.findOne({ email: userData.email });
+                if (user) {
+                    return done(null, user);
+                } else {
+                    const user = await userModel.create({
+                        name: userData.login,
+                        email: userData.email,
+                        password: "01234567890"
+                    });
+                    return done(null, user);
+                }
+            }
+        }
+    ));
+
+    passport.use("jwt", new JWTSTrategy({
+        secretOrKey: "soyelsecretodeltoken",
+        jwtFromRequest: ExtractJwt.fromExtractors([cookieExtractor])
+    },
+        async (payload, done) => {
+            try {
+                return done(null, payload);
+            } catch (error) {
+                return done(error, false);
+            }
+        }));
+
     passport.serializeUser((user, done) => {
         done(null, user._id);
     });

@@ -1,7 +1,6 @@
 import { Router, json, urlencoded } from "express";
-import { userModel } from "../model/usersModel.js";
-import { validatePassword } from "../utils.js";
 import passport from "passport";
+import { generateToken } from "../utils.js";
 
 const router = Router();
 
@@ -22,56 +21,35 @@ router.post("/register", passport.authenticate("register",
         failureRedirect: "/session-failed",
         successRedirect: "/profile"
     })
-    //     async (req, res) => {
-
-    //     try {
-    //         const userExist = await userModel.findOne({ email: req.body.email })
-    //         if (userExist = null) {
-    //             const newUser = await userModel.create(req.body);
-    //             if (newUser) res.status(201).redirect("/login");
-    //         } else {
-    //             res.status(400).send("ya existe un usuario con esa cuenta")
-    //         }
-    //     } catch (error) {
-    //         console.log(error.message);
-    //         res.status(500).json({ error: "no se pudo crear el usuario" });
-    //     }
-    // }
 );
 
 router.post("/login",
     passport.authenticate("login",
         {
-            successRedirect: "/profile",
+            // successRedirect: "/profile",
             failureRedirect: "/login-failed",
-            session: true
-        })
-    //     async (req, res) => {
-    //     try {
-    //         const { email, password } = req.body;
-    //         const user = await userModel.findOne({ email });
-    //         if (user == null) {
-    //             res.status(401).json({ message: "El usuario no existe" });
-    //         }
-    //         else {
-    //             if (validatePassword(password, user.password)) {
-    //                 // LIMPIAR DATOS SENSIBLES
-    //                 const userData = {
-    //                     name: user.name,
-    //                     email: user.email,
-    //                     role: user.role
-    //                 }
-    //                 req.user = userData;
-    //                 res.status(200).redirect("/profile");
-    //             } else {
-    //                 res.status(401).json({ message: "credenciales inválidas" });
-    //             }
-    //         }
-    //     } catch (error) {
-    //         res.status(500).json({ error: error.message });
-    //     }
-    // }
+            session: false
+        }),
+    async (req, res) => {
+        try {
+            req.user = {
+                name: req.user.name,
+                email: req.user.email,
+                role: req.user.role
+            }
+
+            const token = generateToken(req.user);
+            res.status(200).cookie("jwt", token, { maxAge: 60000 }).redirect("/profile");
+        } catch (error) {
+            console.log(error);
+        }
+    }
 );
 
+router.get("/github-login", passport.authenticate("github", {
+    successRedirect: "/profile",
+    failureRedirect: "/login-failed",
+    session: true
+}));
 
 export default router;
