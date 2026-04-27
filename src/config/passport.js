@@ -4,6 +4,7 @@ import { userModel } from "../model/usersModel.js";
 import { Strategy as LocalStrategy } from "passport-local";
 import { Strategy as GithubStrategy } from "passport-github2";
 import { Strategy as JWTSTrategy, ExtractJwt } from "passport-jwt";
+import { Strategy as GoogleStrategy } from "passport-google-oauth20";
 
 export function initializePassport() {
 
@@ -82,6 +83,29 @@ export function initializePassport() {
         }
     ));
 
+    passport.use("google", new GoogleStrategy(
+        {
+            clientID: "1070993828040-9hccf0lfbasi4ficjiln000rlnv6b344.apps.googleusercontent.com",
+            clientSecret: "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",
+            callbackURL: "http://localhost:3000/api/sessions/google"
+        },
+        async (accesToken, refreshToken, profile, done) => {
+            const { _json: userData } = profile;
+            const user = await userModel.findOne({ email: userData.email });
+            if (user) {
+                return done(null, user);
+            } else {
+                const user = await userModel.create({
+                    name: userData.email,
+                    email: userData.email,
+                    password: "01234567890"
+                });
+                return done(null, user);
+
+            }
+        }
+    ));
+
     passport.use("jwt", new JWTSTrategy({
         secretOrKey: "soyelsecretodeltoken",
         jwtFromRequest: ExtractJwt.fromExtractors([cookieExtractor])
@@ -93,18 +117,4 @@ export function initializePassport() {
                 return done(error, false);
             }
         }));
-
-    passport.serializeUser((user, done) => {
-        done(null, user._id);
-    });
-    passport.deserializeUser(async (id, done) => {
-        let user = await userModel.findById(id);
-        user = {
-            _id: user._id,
-            name: user.name,
-            email: user.email,
-            role: user.role
-        }
-        done(null, user);
-    });
 }

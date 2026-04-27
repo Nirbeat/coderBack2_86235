@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { productModel } from "../model/productModel.js";
-import { ensureAdmin, ensureSession, ensureToken } from "../middlewares/auth.middlewares.js";
+import { ensureAdmin, ensureSession, ensureToken, passportCall } from "../middlewares/auth.middlewares.js";
 import passport from "passport";
 const router = Router();
 
@@ -23,7 +23,11 @@ router.get("/login", (req, res) => {
 
 // router.use(ensureSession);
 // router.use(ensureToken);
-router.use(passport.authenticate("jwt", { session: false, failureRedirect: "/login" }))
+// router.use(passportCall("jwt"));
+router.use(passport.authenticate("jwt", {
+    session: false,
+    failureRedirect: "/login"
+}));
 
 router.get("/products", async (req, res) => {
     try {

@@ -4,6 +4,8 @@ import { generateToken } from "../utils.js";
 
 const router = Router();
 
+// AHORA QUE NO HAY SESIONES, HAY QUE MODIFICAR ESTO
+
 router.get("/logout", (req, res) => {
     try {
         req.session.destroy();
@@ -46,10 +48,16 @@ router.post("/login",
     }
 );
 
-router.get("/github-login", passport.authenticate("github", {
-    successRedirect: "/profile",
-    failureRedirect: "/login-failed",
-    session: true
-}));
+router.get("/github-login",
+    passport.authenticate("github", {
+        successRedirect: "/profile",
+        failureRedirect: "/login-failed",
+        session: true
+    }));
+
+router.get("/google",
+    passport.authenticate("google", {
+        session: false, scope: ["email"]
+    }))
 
 export default router;

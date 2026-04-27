@@ -39,26 +39,8 @@ app.use(express.static(__dirname + "/public"));
 
 app.use(cookieParser("soyelsecretodelacookie"));
 
-app.use(session({
-    secret: "soyelsecretodelasesion",
-    cookie: {
-        httpOnly: true,
-        maxAge: 120000,
-        signed: true
-    },
-    resave: false,
-    saveUninitialized: false,
-    store: MongoStore.create({
-        mongoUrl: "mongodb://localhost:27017/86235",
-        ttl: 120,
-        autoRemove: true,
-        autoRemoveInterval: 60
-    })
-}));
-
 // PASSPORT
 initializePassport();
-app.use(passport.session());
 app.use(passport.initialize());
 
 app.use("/api/carts", cartsRouter);
