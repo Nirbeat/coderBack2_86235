@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { productModel } from "../model/productModel.js";
-import { ensureAdmin, ensureSession, ensureToken, passportCall } from "../middlewares/auth.middlewares.js";
+import { ensureAdmin } from "../middlewares/auth.middlewares.js";
 import passport from "passport";
 const router = Router();
 
@@ -13,7 +13,6 @@ router.get("/register", (req, res) => {
 });
 
 router.get("/login", (req, res) => {
-    // REVISAR LA COMPROBACION DEL USUARIO EN EL FLUJO
     res.render("login", {
         styles: {
             main: "/css/main.css"
@@ -21,9 +20,6 @@ router.get("/login", (req, res) => {
     });
 });
 
-// router.use(ensureSession);
-// router.use(ensureToken);
-// router.use(passportCall("jwt"));
 router.use(passport.authenticate("jwt", {
     session: false,
     failureRedirect: "/login"
@@ -96,4 +92,7 @@ router.get("/login-failed", async (req, res) => {
     });
 });
 
+router.use((req, res, next) => {
+    res.status(404).render("not-found");
+});
 export default router;

@@ -2,8 +2,6 @@ import express from "express";
 import { __dirname } from "./utils.js";
 import cookieParser from "cookie-parser";
 import handlebars from "express-handlebars";
-import session from "express-session";
-import MongoStore from "connect-mongo";
 import productsRouter from "./routers/products.routes.js";
 import cartsRouter from "./routers/carts.routes.js";
 import usersRouter from "./routers/users.routes.js";

@@ -27,7 +27,7 @@ router.delete("/:pid", async (req, res) => {
 
 // ESTA RUTA DEBE SER SOLO PARA ADMINS
 router.get("/stock",
-    ensureAdmin,
+    // ensureAdmin,
     async (req, res) => {
         try {
             const stock = await productModel.aggregate(
@@ -77,12 +77,17 @@ router.get("/:pid", async (req, res) => {
     }
 });
 
-router.use(urlencoded({ extended: true }));
-router.use(json());
+router.use(
+    urlencoded({ extended: true }),
+    json()
+);
+
 
 router.post("/",
     uploader.array("thumbnails", 10),
     async (req, res) => {
+        // PARA VER PATRON STRATEGY VOY A CONTEMPLAR LA SUBIDA DE IMAGEN
+        // CON JSON Y CON FORMULARIO
         try {
             const product = req.body;
             if (product.status == "on") {

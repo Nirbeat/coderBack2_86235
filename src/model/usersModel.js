@@ -1,4 +1,4 @@
-import { Schema, model } from "mongoose";
+import { Schema, model, Types } from "mongoose";
 import { hashPassword } from "../utils.js";
 
 const userSchema = new Schema({
@@ -25,8 +25,12 @@ const userSchema = new Schema({
         enum: ["admin", "user"],
         default: "user",
         required: true
+    },
+    cart: {
+        type: Types.ObjectId,
+        ref: "carts"
     }
-    // AGREGAR ROL
+
 });
 
 userSchema.pre("save", function () {
