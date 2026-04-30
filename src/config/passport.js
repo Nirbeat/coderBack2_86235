@@ -30,14 +30,14 @@ const registerConfig = {
 }
 
 const githubConfig = {
-    clientID: "Ov23liXn2YtWjulP0FyC",
-    clientSecret: "e8aea96abe5b0eb869f8353f4535d3b27036e1e2",
+    clientID: env.github.GITHUB_AUTH_CLIENT,
+    clientSecret: env.github.GITHUB_AUTH_SECRET,
     callbackURL: "http://localhost:3000/api/sessions/github-login"
 }
 
 const googleConfig = {
-    clientID: "1070993828040-9hccf0lfbasi4ficjiln000rlnv6b344.apps.googleusercontent.com",
-    clientSecret: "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",
+    clientID: env.google.GOOGLE_AUTH_CLIENT,
+    clientSecret: env.google.GOOGLE_AUTH_SECRET,
     callbackURL: "http://localhost:3000/api/sessions/google"
 }
 
