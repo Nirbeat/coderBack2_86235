@@ -2,32 +2,16 @@ import { json, Router, urlencoded } from "express";
 import { productModel } from "../model/productModel.js";
 import { uploader } from "../utils.js";
 import { ensureAdmin } from "../middlewares/auth.middlewares.js";
+import { Types } from "mongoose";
+import { validateParamProductId, handleProductsError } from "../middlewares/products.middlewares.js";
 
 const router = Router();
 
-router.get("/", async (req, res) => {
-    try {
-        const { category } = req.query;
-        const products = await productModel.find(category ? { category } : {});
-        res.status(200).json(products);
-    } catch (error) {
-        res.status(500).json({ message: "error al obtener los productos", error });
-    }
-});
-
-router.delete("/:pid", async (req, res) => {
-    try {
-        const { pid } = req.params;
-        const deletedProduct = await productModel.findByIdAndDelete(pid);
-        res.status(200).json({ message: "producto borrado", deletedProduct });
-    } catch (error) {
-        res.status(500).json({ message: "error al borrar el producto", error });
-    }
-});
+router.param("pid", validateParamProductId);
 
 // ESTA RUTA DEBE SER SOLO PARA ADMINS
 router.get("/stock",
-    // ensureAdmin,
+    ensureAdmin,
     async (req, res) => {
         try {
             const stock = await productModel.aggregate(
@@ -65,25 +49,51 @@ router.get("/stock",
         } catch (error) {
             res.status(500).json({ message: "error al generar el reporte de stock", error });
         }
+    });
+
+router.route("/:pid")
+    .get(async (req, res, next) => {
+        try {
+            const { pid } = req.params;
+            const product = await productModel.findById(pid)
+            res.status(200).json(product);
+        } catch (error) {
+            res.status(500).json({ message: "error al obtener el producto", error: error.message });
+        }
+    })
+    .put(json(), urlencoded({ extended: true }), async (req, res, next) => {
+        try {
+            const update = req.body;
+            const { pid } = req.params;
+            const updatedProduct = await productModel.findByIdAndUpdate(pid, update);
+            res.status(200).json({ message: "producto actualizado", updatedProduct });
+        } catch (error) {
+            res.status(500).json({ message: "error al actualizar el producto", error });
+        }
+    })
+    .delete(async (req, res, next) => {
+        try {
+            const { pid } = req.params;
+            const deletedProduct = await productModel.findByIdAndDelete(pid);
+            res.status(200).json({ message: "producto borrado", deletedProduct });
+        } catch (error) {
+            res.status(500).json({ message: "error al borrar el producto", error });
+        }
     })
 
-router.get("/:pid", async (req, res) => {
+router.get("/", async (req, res, next) => {
     try {
-        const { pid } = req.params;
-        const product = await productModel.findById(pid)
-        res.status(200).json(product);
+        const { category } = req.query;
+        const products = await productModel.find(category ? { category } : {});
+        res.status(200).json(products);
     } catch (error) {
-        res.status(500).json({ message: "error al obtener el producto", error });
+        res.status(500).json({ message: "error al obtener los productos", error });
     }
 });
 
-router.use(
-    urlencoded({ extended: true }),
-    json()
-);
-
-
 router.post("/",
+    json(),
+    urlencoded({ extended: true }),
     uploader.array("thumbnails", 10),
     async (req, res) => {
         // PARA VER PATRON STRATEGY VOY A CONTEMPLAR LA SUBIDA DE IMAGEN
@@ -103,14 +113,6 @@ router.post("/",
         }
     });
 
-router.put("/:pid", async (req, res) => {
-    try {
-        const update = req.body;
-        const { pid } = req.params;
-        const updatedProduct = await productModel.findByIdAndUpdate(pid, update);
-        res.status(200).json({ message: "producto actualizado", updatedProduct });
-    } catch (error) {
-        res.status(500).json({ message: "error al actualizar el producto", error });
-    }
-});
+
+router.use(handleProductsError)
 export default router;

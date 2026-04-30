@@ -28,7 +28,7 @@ const userSchema = new Schema({
     },
     cart: {
         type: Types.ObjectId,
-        ref: "carts"
+        ref: "cart"
     }
 
 });

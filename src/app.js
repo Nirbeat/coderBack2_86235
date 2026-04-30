@@ -1,5 +1,6 @@
 import express from "express";
 import { __dirname } from "./utils.js";
+import { env } from "./config/env.js";
 import cookieParser from "cookie-parser";
 import handlebars from "express-handlebars";
 import productsRouter from "./routers/products.routes.js";
@@ -14,9 +15,9 @@ import passport from "passport";
 
 const app = express();
 
-const httpServer = app.listen(3000, () => {
-    console.log("server escuchando en 3000");
-    mongoose.connect("mongodb://localhost:27017/86235")
+const httpServer = app.listen(env.PORT, () => {
+    console.log("server escuchando en " + env.PORT);
+    mongoose.connect(process.env.MONGO_URL)
         .then(() => console.log("conectado a DB"));
 });
 
@@ -35,7 +36,7 @@ app.set("views", __dirname + "/views");
 
 app.use(express.static(__dirname + "/public"));
 
-app.use(cookieParser("soyelsecretodelacookie"));
+app.use(cookieParser(env.COOKIE_SECRET));
 
 // PASSPORT
 initializePassport();

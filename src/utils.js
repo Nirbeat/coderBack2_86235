@@ -1,5 +1,6 @@
 import { fileURLToPath } from "url";
 import { dirname } from "path";
+import { env } from "process";
 import multer from "multer";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
@@ -27,11 +28,11 @@ export function validatePassword(password, hashedPassword) {
 }
 
 export function generateToken(user) {
-    return jwt.sign(user, "soyelsecretodeltoken", { expiresIn: 60 });
+    return jwt.sign(user, env.JWT_SECRET, { expiresIn: 60 });
 }
 
 export function verifyToken(token) {
-    return jwt.verify(token, "soyelsecretodeltoken");
+    return jwt.verify(token, env.JWT_SECRET);
 }
 
 export function cookieExtractor(req) {

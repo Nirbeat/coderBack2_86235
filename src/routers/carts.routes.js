@@ -29,6 +29,11 @@ router.post("/:cid/product/:pid", async (req, res) => {
         const { productModel } = (await import("../model/productModel.js"));
         const product = await productModel.findById(pid);
         if (!product) return res.status(404).json({ message: "producto no encontrado" });
+        // const cart = await cartModel.findById("69eff1213306b74a6f03f621")
+
+        // cart.products.push({ product: "69effd455a3afc44f5359af3" })
+        // cart.save();
+        // REVISAR PORQUE SI NO EXISTE EL PRODUCTO DA ERROR
         let cart = await cartModel.findOneAndUpdate(
             { _id: cid, "products.product": pid },
             { $inc: { "products.$.quantity": 1 } },

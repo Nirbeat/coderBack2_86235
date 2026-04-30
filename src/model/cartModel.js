@@ -3,7 +3,10 @@ import { Schema, model, Types } from "mongoose";
 const cartSchema = new Schema({
     products: {
         type: [{
-            quantity: Number,
+            quantity: {
+                type: Number,
+                default: 1
+            },
             product: {
                 type: Types.ObjectId,
                 ref: "product"

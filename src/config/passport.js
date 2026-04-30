@@ -6,6 +6,7 @@ import { Strategy as LocalStrategy } from "passport-local";
 import { Strategy as GithubStrategy } from "passport-github2";
 import { Strategy as JWTSTrategy, ExtractJwt } from "passport-jwt";
 import { Strategy as GoogleStrategy } from "passport-google-oauth20";
+import { env } from "./env.js";
 
 
 export function initializePassport() {
@@ -41,7 +42,7 @@ const googleConfig = {
 }
 
 const jwtConfig = {
-    secretOrKey: "soyelsecretodeltoken",
+    secretOrKey: env.JWT_SECRET,
     jwtFromRequest: ExtractJwt.fromExtractors([cookieExtractor])
 }
 
@@ -51,6 +52,8 @@ async function registerCallback(req, username, password, done) {
         const user = req.body;
         const userExists = await userModel.findOne({ email: username });
         if (userExists == null) {
+            // HABRIA ALGUNA MANERA DE QUE NO SE REPITA ESTA LINEA EN TODAS
+            // LAS ESTRATEGIAS?????
             const cart = await cartModel.create({});
             const newUser = await userModel.create({ ...user, cart: cart._id });
             return done(null, newUser);
@@ -89,10 +92,14 @@ async function githubCallback(accesToken, refreshToken, profile, done) {
         if (user) {
             return done(null, user);
         } else {
+            // HABRIA ALGUNA MANERA DE QUE NO SE REPITA ESTA LINEA EN TODAS
+            // LAS ESTRATEGIAS?????
+            const cart = await cartModel.create({});
             const user = await userModel.create({
                 name: userData.login,
                 email: userData.email,
-                password: "01234567890"
+                password: "01234567890",
+                cart: cart._id
             });
             return done(null, user);
         }
@@ -105,10 +112,14 @@ async function googleCallback(accesToken, refreshToken, profile, done) {
     if (user) {
         return done(null, user);
     } else {
+        // HABRIA ALGUNA MANERA DE QUE NO SE REPITA ESTA LINEA EN TODAS
+        // LAS ESTRATEGIAS?????
+        const cart = await cartModel.create({});
         const user = await userModel.create({
             name: userData.email,
             email: userData.email,
-            password: "01234567890"
+            password: "01234567890",
+            cart: cart._id
         });
         return done(null, user);
     }

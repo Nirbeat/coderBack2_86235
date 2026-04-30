@@ -3,6 +3,26 @@ import { userModel } from "../model/usersModel.js";
 import { usersErrorHandler } from "../middlewares/users.middlewares.js"
 const router = Router();
 
+router.get("/", async (req, res, next) => {
+    try {
+        const users = await userModel.find({});
+        res.status(200).json(users);
+    } catch (error) {
+        next(error);
+    }
+});
+
+router.get("/:uid", async (req, res, next) => {
+    try {
+        const requiredUser = await userModel.findById(req.params.uid).populate("cart");
+        res.status(200).json(requiredUser);
+    } catch (error) {
+        console.log(error)
+        next(error);
+    }
+});
+
+
 router.use(json());
 
 // HACER LOS ENDPOINTS PARA QUE EL ADMIN MANEJE LOS USUARIOS
@@ -16,5 +36,6 @@ router.post("/", async (req, res, next) => {
     }
 });
 
-router.use(usersErrorHandler)
+router.use(usersErrorHandler);
+
 export default router;
