@@ -29,18 +29,38 @@ router.post("/:cid/product/:pid", async (req, res) => {
         const { productModel } = (await import("../model/productModel.js"));
         const product = await productModel.findById(pid);
         if (!product) return res.status(404).json({ message: "producto no encontrado" });
-        // const cart = await cartModel.findById("69eff1213306b74a6f03f621")
 
-        // cart.products.push({ product: "69effd455a3afc44f5359af3" })
-        // cart.save();
-        // REVISAR PORQUE SI NO EXISTE EL PRODUCTO DA ERROR
         let cart = await cartModel.findOneAndUpdate(
-            { _id: cid, "products.product": pid },
-            { $inc: { "products.$.quantity": 1 } },
+            { _id: cid },
+            [
+                {
+                    $set: {
+                        products: {
+                            $cond: {
+                                if: { $in: [pid, "$products.product"] },
+                                then: {
+                                    $map: {
+                                        input: "$products",
+                                        as: "item",
+                                        in: {
+                                            $cond: [
+                                                { $eq: ["$$item.product", pid] },
+                                                { product: "$$item.product", quantity: { $add: ["$$item.quantity", 1] } },
+                                                "$$item"
+                                            ]
+                                        }
+                                    }
+                                },
+                                else: { $concatArrays: ["$products", [{ product: pid, quantity: 1 }]] }
+                            }
+                        }
+                    }
+                }
+            ],
             { new: true }
         );
         if (!cart) return res.status(404).json({ message: "carrito no encontrado" });
-        else res.status(200).json({ message: "carrito actualizado", cart });
+        else res.status(200).json({ message: "producto agregado/actualizado", cart });
     } catch (error) {
         res.status(500).json({ message: "error al agregar el producto al carrito", error });
     }
@@ -49,9 +69,34 @@ router.post("/:cid/product/:pid", async (req, res) => {
 router.delete("/:cid/product/:pid", async (req, res) => {
     try {
         const { cid, pid } = req.params;
-        const cart = await cartModel.findOneAndUpdate(
+        // ÉSTA LÓGICA PERMITE QUE QUEDEN NÚMEROS NEGATIVOS, SOLUCIONAR
+        let cart = await cartModel.findOneAndUpdate(
             { _id: cid },
-            { $pull: { products: { product: pid } } },
+            [
+                {
+                    $set: {
+                        products: {
+                            $cond: {
+                                if: { $in: [pid, "$products.product"] },
+                                then: {
+                                    $map: {
+                                        input: "$products",
+                                        as: "item",
+                                        in: {
+                                            $cond: [
+                                                { $eq: ["$$item.product", pid] },
+                                                { product: "$$item.product", quantity: { $add: ["$$item.quantity", -1] } },
+                                                "$$item"
+                                            ]
+                                        }
+                                    }
+                                },
+                                else: { $concatArrays: ["$products", [{ product: pid, quantity: 1 }]] }
+                            }
+                        }
+                    }
+                }
+            ],
             { new: true }
         );
         res.status(200).json({ message: "producto eliminado del carrito", cart });

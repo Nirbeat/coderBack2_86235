@@ -1,6 +1,7 @@
 import { Router, json } from "express";
 import { userModel } from "../model/usersModel.js";
-import { usersErrorHandler } from "../middlewares/users.middlewares.js"
+import { usersErrorHandler } from "../middlewares/users.middlewares.js";
+
 const router = Router();
 
 router.get("/", async (req, res, next) => {
@@ -12,9 +13,10 @@ router.get("/", async (req, res, next) => {
     }
 });
 
+// MODIFICAREMOS ESTA RUTA PARA BUSCAR POR EMAIL, POR QUE?
 router.get("/:uid", async (req, res, next) => {
     try {
-        const requiredUser = await userModel.findById(req.params.uid).populate("cart");
+        const requiredUser = await userModel.findById(req.params.uid).populate(["cart", "product.product"]);
         res.status(200).json(requiredUser);
     } catch (error) {
         console.log(error)

@@ -47,7 +47,7 @@ router.get("/products", async (req, res) => {
     }
 });
 
-router.get("/create-product",
+router.get("/admin/create-product",
     ensureAdmin,
     async (req, res) => {
         try {
