@@ -6,7 +6,6 @@ import handlebars from "express-handlebars";
 import productsRouter from "./routers/products.routes.js";
 import cartsRouter from "./routers/carts.routes.js";
 import usersRouter from "./routers/users.routes.js";
-// import UsersRouter from "./routers/custom/UsersRouter.js";
 import viewsRouter from "./routers/views.routes.js";
 import sessionsRouter from "./routers/sessions.routes.js";
 import { Server } from "socket.io";
@@ -22,6 +21,7 @@ const httpServer = app.listen(env.PORT, () => {
         .then(() => console.log("conectado a DB"));
 });
 
+// ESTE WEBSOCKET DEBERIA CONFIGURARSE APARTE
 const socketServer = new Server(httpServer);
 socketServer.on("connection", (socket) => { });
 
@@ -45,7 +45,6 @@ app.use(passport.initialize());
 
 app.use("/api/carts", cartsRouter);
 app.use("/api/products", productsRouter);
-// app.use("/api/users", UsersRouter.getRouter());
 app.use("/api/users", usersRouter)
 app.use("/api/sessions", sessionsRouter);
 

@@ -7,6 +7,6 @@ export async function validateParamProductId(req, res, next, value) {
     else next();
 }
 
-export function handleProductsError(error, req, res, next) {
+export function productsErrorHandler(error, req, res, next) {
     res.status(500).json({ message: error.message });
 }
