@@ -43,6 +43,7 @@ export async function getAllProducts(req, res, next) {
 
 export async function createProduct(req, res, next) {
     try {
+        console.log(req.headers)
         const newProduct = await productsServices.createProduct(req);
         req.app.get("socketServer").emit("new-product", newProduct);
         res.status(200).json({ message: "producto agregado", newProduct });

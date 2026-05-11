@@ -1,3 +1,5 @@
+import { generateToken } from "../utils.js";
+
 export async function logout(req, res, next) {
     try {
         res.status(200).clearCookie("jwt").redirect("/login");

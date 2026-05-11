@@ -7,5 +7,6 @@ export function ensureAdmin(req, res, next) {
 }
 
 export function sessionsErrorHandler(error, req, res, next) {
+    console.log(error)
     res.status(500).json({ error: error.message });
 }
