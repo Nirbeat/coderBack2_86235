@@ -14,5 +14,6 @@ export const env = {
     github: {
         GITHUB_AUTH_CLIENT: process.env.GITHUB_AUTH_CLIENT,
         GITHUB_AUTH_SECRET: process.env.GITHUB_AUTH_SECRET
-    }
+    },
+    persistence: process.env.PERSISTENCE
 }

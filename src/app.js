@@ -1,4 +1,5 @@
 import express from "express";
+import cors from "cors";
 import { __dirname } from "./utils.js";
 import { env } from "./config/env.js";
 import cookieParser from "cookie-parser";
@@ -9,16 +10,15 @@ import usersRouter from "./routers/users.routes.js";
 import viewsRouter from "./routers/views.routes.js";
 import sessionsRouter from "./routers/sessions.routes.js";
 import { Server } from "socket.io";
-import mongoose from "mongoose";
 import { initializePassport } from "./config/passport.js";
 import passport from "passport";
+import { MongoSingleton } from "./config/database.js";
 
 const app = express();
 
 const httpServer = app.listen(env.PORT, () => {
     console.log("server escuchando en " + env.PORT);
-    mongoose.connect(process.env.MONGO_URL)
-        .then(() => console.log("conectado a DB"));
+    MongoSingleton.getInstance();
 });
 
 // ESTE WEBSOCKET DEBERIA CONFIGURARSE APARTE
@@ -42,6 +42,12 @@ app.use(cookieParser(env.COOKIE_SECRET));
 // PASSPORT
 initializePassport();
 app.use(passport.initialize());
+
+app.use(cors({
+    origin: ["http://localhost:8080"],
+    // REVISAR POR QUE NO ANDA
+    methods: ["GET"]
+}));
 
 app.use("/api/carts", cartsRouter);
 app.use("/api/products", productsRouter);

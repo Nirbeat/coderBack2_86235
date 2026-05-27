@@ -2,7 +2,7 @@ import { userModel } from "../model/usersModel.js";
 
 export async function getAllUsers(req, res, next) {
     try {
-        const users = await userModel.find({});
+        const users = await userModel.find({}).populate("cart");
         res.status(200).json(users);
     } catch (error) {
         next(error);

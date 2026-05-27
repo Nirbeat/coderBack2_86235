@@ -1,5 +1,5 @@
 import fs from "fs/promises";
-import { GenericManager } from "./GenericManager.js";
+import { GenericManager } from "./GenericDAO.js";
 
 class ProductManager extends GenericManager {
 

@@ -2,7 +2,7 @@ import { json, Router, urlencoded } from "express";
 import { getProductById, updateProductById, deleteProductById, getAllProducts, createProduct } from "../controllers/products.controllers.js";
 import { uploader } from "../utils.js";
 import { ensureAdmin } from "../middlewares/auth.middlewares.js";
-import { validateParamProductId, productsErrorHandler } from "../middlewares/products.middlewares.js";
+import { validateParamProductId, productsErrorHandler, contentTypeStrategy } from "../middlewares/products.middlewares.js";
 const router = Router();
 
 router.param("pid", validateParamProductId);
@@ -59,7 +59,7 @@ router.get("/", getAllProducts);
 // ESTE ENDPOINT DEBERIA ESTAR PREPARADO PARA FUNCIONAR Y PASAR RUTAS DE IMAGENES
 // TANTO CON JSON COMO CON FORMULARIO
 // IMPLEMENTAR STRATEGY
-router.post("/", json(), urlencoded({ extended: true }), uploader.array("thumbnails", 10), createProduct);
+router.post("/", json(), urlencoded({ extended: true }), uploader.array("thumbnails", 10), contentTypeStrategy, createProduct);
 
 router.use(productsErrorHandler);
 export default router;

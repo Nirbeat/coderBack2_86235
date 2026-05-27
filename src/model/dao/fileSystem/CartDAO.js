@@ -1,5 +1,5 @@
 import fs from "fs/promises";
-import { GenericManager } from "./GenericManager.js";
+import { GenericManager } from "../GenericDAO.js";
 
 class CartManager extends GenericManager {
 
@@ -40,7 +40,7 @@ class CartManager extends GenericManager {
         let requiredCart = await this.getCartById(cid);
         if (!requiredCart) throw new Error("el carrito solicitado no existe");
 
-        const ProductManager = (await import("./ProductManager.js")).default;
+        const ProductManager = (await import("../ProductDAO.js")).default;
         const requiredProduct = await ProductManager.getProductById(pid)
         if (!requiredProduct) throw new Error("el producto solicitado no existe");
 
