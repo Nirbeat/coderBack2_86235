@@ -55,3 +55,5 @@ app.use("/api/users", usersRouter)
 app.use("/api/sessions", sessionsRouter);
 
 app.use("/", viewsRouter);
+
+console.log(process.argv[2])

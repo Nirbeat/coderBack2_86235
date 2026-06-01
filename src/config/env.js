@@ -1,6 +1,10 @@
 import { config } from "dotenv";
 
-config();
+if (process.argv[2] == "prod") {
+    config({ path: ".prod.env" });
+} else {
+    config({ path: ".dev.env" })
+}
 
 export const env = {
     PORT: process.env.PORT,
@@ -15,5 +19,9 @@ export const env = {
         GITHUB_AUTH_CLIENT: process.env.GITHUB_AUTH_CLIENT,
         GITHUB_AUTH_SECRET: process.env.GITHUB_AUTH_SECRET
     },
-    persistence: process.env.PERSISTENCE
+    persistence: process.env.PERSISTENCE,
+    mailing: {
+        user: process.env.MAILING_ADDRESS,
+        pass: process.env.MAILING_PASSWORD
+    }
 }

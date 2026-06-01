@@ -7,7 +7,7 @@ import { Strategy as GithubStrategy } from "passport-github2";
 import { Strategy as JWTSTrategy, ExtractJwt } from "passport-jwt";
 import { Strategy as GoogleStrategy } from "passport-google-oauth20";
 import { env } from "./env.js";
-
+import { welcomeMail } from "./nodemailer.js";
 
 export function initializePassport() {
 
@@ -112,8 +112,14 @@ async function googleCallback(accesToken, refreshToken, profile, done) {
     if (user) {
         return done(null, user);
     } else {
-        // HABRIA ALGUNA MANERA DE QUE NO SE REPITA ESTA LINEA EN TODAS
-        // LAS ESTRATEGIAS?????
+        /*
+        
+        
+        
+        ACA IMPLEMENTEMOS DAO Y SERVICE PARA VER LA SIMPLIFICACION
+        
+        
+        */
         const cart = await cartModel.create({});
         const user = await userModel.create({
             name: userData.email,
@@ -121,6 +127,9 @@ async function googleCallback(accesToken, refreshToken, profile, done) {
             password: "01234567890",
             cart: cart._id
         });
+
+        await welcomeMail(userData.email);
+
         return done(null, user);
     }
 }
