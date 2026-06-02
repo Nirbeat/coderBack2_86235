@@ -1,0 +1,10 @@
+HAREMOS UN BACKEND QUE SOLO HAGA MANEJO DE SESIONES
+
+REQUISITOS:
+-express
+-mongoose
+-passport
+-bcrypt
+-jwt
+-dotenv
+-cookie-parser
